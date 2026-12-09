@@ -1,0 +1,241 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Archivo:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="motor.css">
+<body></body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="motor.js"></script>
+<script>
+// SALA + COZINHA + ÁREA DE SERVIÇO (integradas) · projeto da arquiteta (A1 a A10) + seus pedidos de 04/12
+// Coordenadas: x = 0 na parede da esquerda da sala; z = 0 na parede da pia. A cozinha começa em x = KX.
+const KX = 123, KW = 409, KD = 152;          // cozinha: 409 de largura (planta), 60 de bancada + 92 de corredor
+const H = 252;                               // pé-direito ESTIMADO (altura do painel A10 = 252)
+const W = KX + KW, D = 421;                  // até a parede dos quartos: 60 + 92 + 35 + 154 + 80
+const ZP = 77;                               // parede de cima da sala (entrada): 421 - 344
+const ZM = 164;                              // onde terminava a parede (12 de espessura ESTIMADA) que vai ser tirada
+const ZF = ZM + 17;                          // frente do painel da TV: 17 de espessura (A10, vista lateral)
+const PP = ZF - 2 * T - KD - T;              // despensa cabe na parede + painel: frente das portas em z = 152 (corredor continua 92)
+const B = 10, YC = 86, YT = 90;              // rodapé 10 + corpo 76 + pedra 4 (A3)
+const A1Y = 158, A1H = 62, A2Y = 220, A2H = 30;   // aéreos: A1 62 de altura, A2 30 até 2 cm do teto
+const runs = {
+  K:{ x:KX, z:0, ry:0, nome:"Cozinha e lavanderia (parede da pia)" },
+  K2:{ x:KX, z:20, ry:0, nome:"Aéreos do tanque (frente alinhada, 20 longe da parede)" },
+  P:{ x:KX + 165, z:ZF - 2 * T, ry:Math.PI, nome:"Despensa (lado da cozinha)" },
+  S:{ x:KX - 16.5, z:ZF, ry:0, nome:"Painel da TV (lado da sala)" },
+  B:{ x:W, z:KD + 35 - T, ry:Math.PI, nome:"Bancada de apoio (lado da cozinha)" },
+  A:{ x:W - 144, z:KD + 35, ry:0, nome:"Canto alemão (lado da sala)" }
+};
+
+// ================= COZINHA (parede da pia) =================
+{ const m = novo("A4", "Armário do tanque", "K", 0, "balcao",
+    "Como no PDF: 61 × 80 × 40 (corpo de 76 do chão + 4 da pedra, sem rodapé), 1 porta, puxador cava. O tanque e a pedra de cima (com o recorte) não são de marcenaria. Por dentro, prateleira para produtos de limpeza; o sifão do tanque passa no fundo (recorte na obra).");
+  caixa(m, 0, 61, 0, 76, 38.5, {});
+  prat(m, T, 61 - T, 38, 38.5);
+  porta(m, 0, 61, 0, 76, 38.5, "D", { semPux:1 });
+  m.lblY = 45; }
+{ const m = novo("A5", "Prateleira do tanque", "K", 0, "prateleira",
+    "A5 do PDF: prateleira de 61 × 15 × 2 em cima do tanque, a 51 da pedra (detergente, sabão).");
+  pc(m, "Prateleira", "cor", [0.5, 60.5, 131, 133, 0, 15], { fita:"frente" }); fer(m, "sup", 2);
+  m.lblY = 136; }
+{ const m = novo("A3a", "Balcão da pia", "K", 194, "balcao",
+    "2 portas de 44 (A3 do PDF), puxador cava. Embaixo da cuba: sem prateleira no meio (sifão e filtro).");
+  caixa(m, 0, 88, B, 76, 56.5, { rod:1 });
+  porta(m, 0, 44, B, 76, 56.5, "E", { semPux:1 }); porta(m, 44, 44, B, 76, 56.5, "D", { semPux:1 });
+  m.lblY = 50; }
+{ const m = novo("A3b", "Gaveteiro 4 gavetas", "K", 282, "balcao",
+    "46 de largura, 4 gavetas de 19 (A3 do PDF): talheres, panos, potes e panelas. Fica entre a pia e o forno.");
+  caixa(m, 0, 46, B, 76, 56.5, { rod:1 });
+  for (let i = 0; i < 4; i++) gaveta(m, 0, 46, B + i * 19, 19, 56.5, { semPux:1, bh:i === 3 ? 10 : 14 });
+  m.lblY = 50; }
+{ const m = novo("A3c", "Balcão do forno", "K", 328, "balcao",
+    "61 de largura (A3): forno de embutir Fisher 50 L embaixo do cooktop, com 1 gaveta rasa por baixo. Medir o forno antes (nicho de 60 × 58).");
+  caixa(m, 0, 61, B, 76, 56.5, { rod:1 });
+  pc(m, "Base do forno", "branco", [T, 61 - T, 26 - T, 26, FD, 56.5], { fita:"frente" });
+  gaveta(m, 0, 61, B, 16, 56.5, { semPux:1, bh:8 });
+  obj.box([KX + 328.5, KX + 388.5, 26, YC - 0.5, 3, 56.4], "#1c1d20", { rough:0.3, borda:1 });
+  obj.box([KX + 333, KX + 384, 32, 74, 57, 57.3], "#333539", { rough:0.1, metal:0.5 });
+  m.lblY = 50; }
+{ const m = novo("A3d", "Porta-temperos", "K", 389, "balcao",
+    "20 de largura (A3): porta-temperos aramado de puxar, na ponta, colado na parede da janela.");
+  caixa(m, 0, 20, B, 76, 56.5, { rod:1 });
+  gaveta(m, 0, 20, B, 76, 56.5, { semPux:1, bh:60 }); fer(m, "portaTemp", 1);
+  m.lblY = 50; }
+
+// ---- A1: aéreo do meio (como o PDF pág. 11: 4 portas verdes + nicho de carvalho de 147 + 2 portas verdes de 70) ----
+{ const m = novo("A1a", "Aéreo em cima do tanque", "K2", 0, "aereo",
+    "2 portas de 30 (A1), verde, 16 de fundo. Como no PDF (vista superior e isométrica): a frente fica alinhada com os outros aéreos e sobram 20 cm atrás, até a parede.");
+  caixa(m, 0, 61, A1Y, A1H, 14.5, { susp:1 }); prat(m, T, 61 - T, A1Y + 30, 14.5);
+  porta(m, 0, 30.5, A1Y, A1H, 14.5, "E", { mat:"cor2", semPux:1 }); porta(m, 30.5, 30.5, A1Y, A1H, 14.5, "D", { mat:"cor2", semPux:1 });
+  fer(m, "led", 0.6); m.lblY = A1Y + 30; }
+{ const m = novo("A1b", "Aéreo em cima da máquina", "K", 61, "aereo",
+    "2 portas de 30 (A1), verde, 36 de fundo. Embaixo dele, em cima da lava e seca, fica um eletro (no render da arquiteta parece um forno; conferir qual).");
+  caixa(m, 0, 61, A1Y, A1H, 34.5, { susp:1 }); pc(m, "Tamponamento (parte à vista)", "cor", [-T, 0, A1Y, A1Y + A1H, 0, 20], { fita:"4" }); prat(m, T, 61 - T, A1Y + 30, 34.5);
+  porta(m, 0, 30.5, A1Y, A1H, 34.5, "E", { mat:"cor2", semPux:1 }); porta(m, 30.5, 30.5, A1Y, A1H, 34.5, "D", { mat:"cor2", semPux:1 });
+  fer(m, "led", 0.6); m.lblY = A1Y + 30; }
+{ const m = novo("A1c", "Nicho verde em cima da geladeira", "K", 122, "aereo",
+    "O nicho em cima da geladeira fica verde alecrim. 73 de largura, 24 de altura, 30 de fundo, aberto. Embaixo dele, o vão livre da geladeira.");
+  const w = 73, d = 30, yF = A1Y + A1H - 24;
+  pc(m, "Lateral do nicho", "cor2", [0, T, yF, A1Y + A1H, 0, d], { fita:"frente" });
+  pc(m, "Lateral do nicho", "cor2", [w - T, w, yF, A1Y + A1H, 0, d], { fita:"frente" });
+  pc(m, "Base do nicho", "cor2", [T, w - T, yF, yF + T, 0, d], { fita:"frente" });
+  pc(m, "Topo do nicho", "cor2", [T, w - T, A1Y + A1H - T, A1Y + A1H, 0, d], { fita:"frente" });
+  pc(m, "Fundo do nicho", "cor2", [T, w - T, yF + T, A1Y + A1H - T, 0, 0.6]);
+  fer(m, "susp", 1); m.lblY = yF + 10; }
+{ const m = novo("A1d", "Aéreo 2 portas (encostado na geladeira)", "K", 195, "aereo",
+    "As 2 portas verdes encostam no nicho da geladeira (no lugar do antigo nicho do micro, que você riscou). 140, 2 portas de 70 em verde alecrim, 30 de fundo, LED embaixo.");
+  caixa(m, 0, 140, A1Y, A1H, 28.5, { susp:1 }); prat(m, T, 140 - T, A1Y + 30, 28.5);
+  porta(m, 0, 70, A1Y, A1H, 28.5, "E", { mat:"cor2", semPux:1 }); porta(m, 70, 70, A1Y, A1H, 28.5, "D", { mat:"cor2", semPux:1 });
+  fer(m, "led", 1.4); m.lblY = A1Y + 30; }
+{ const m = novo("A1e", "2 prateleiras até a janela", "K", 335, "prateleira",
+    "Entre o armário e a janela, só prateleiras. 2 prateleiras verde alecrim de 74 × 28, com suporte invisível, alinhadas com o armário.");
+  for (const y of [A1Y, A1Y + 31]) pc(m, "Prateleira (suporte invisível)", "cor2", [0, 74, y, y + T, 0, 28], { fita:"frente" });
+  fer(m, "sup", 4); m.lblY = A1Y + 20; }
+
+// ---- A2: aéreo de cima (carvalho, basculantes) ----
+for (const [cod, x0, w, d] of [["A2a", 0, 61, 30], ["A2b", 61, 61, 50], ["A2c", 122, 72, 50], ["A2d", 194, 72, 50], ["A2e", 266, 72, 50], ["A2f", 338, 71, 50]]){
+  const m = novo(cod, "Aéreo de cima (basculante)", x0 === 0 ? "K2" : "K", x0, "aereo",
+    `A2 do PDF: ${w} × 30 × ${d}, porta basculante com pistão, carvalho. ${x0 === 122 ? "Em cima da geladeira: 50 de fundo para não ficar fundo demais o vão." : "Guarda o que se usa pouco."}`);
+  caixa(m, 0, w, A2Y, A2H, d - T, { susp:1 }); if (x0 === 61) pc(m, "Tamponamento (parte à vista)", "cor", [-T, 0, A2Y, A2Y + A2H, 0, 20], { fita:"4" });
+  basculante(m, 0, w, A2Y, A2H, d - T, { semPux:1 });
+  m.lblY = A2Y + 15; }
+
+// ---- pedra, eletros e revestimento (não são de marcenaria) ----
+const PEDRA = "#f2f1ec";
+obj.box([KX + 194, KX + KW, YC, YT, 0, 60], PEDRA, { rough:0.25, borda:1 });
+obj.box([KX, KX + 61, 76, 80, 0, 40], PEDRA, { rough:0.25, borda:1 });
+obj.box([KX + 6, KX + 55, 60, 80.2, 3, 37], "#e9e8e4", { rough:0.3 });
+obj.box([KX + 61, KX + 122, YC, YT, 0, 60], PEDRA, { rough:0.25, borda:1 });
+obj.box([KX + 214, KX + 269, YT - 18, YT + 0.2, 4, 50], "#9ea3a5", { metal:0.7, rough:0.25 });
+obj.box([KX + 240, KX + 243, YT, YT + 30, 4, 7], "#cfd3d5", { metal:0.8, rough:0.2 }); obj.box([KX + 240, KX + 243, YT + 27, YT + 30, 7, 22], "#cfd3d5", { metal:0.8, rough:0.2 });
+obj.box([KX + 330, KX + 388, YT, YT + 0.6, 4, 54], "#141517", { rough:0.1 });
+obj.box([KX + 61.5, KX + 121.5, 2, 84, 1, 60], "#b9bdc0", { metal:0.45, rough:0.35, solid:1, borda:1 });
+obj.cil(KX + 91.5, 60.3, 40, 0.6, 19, "#1a1b1d", { rx:Math.PI / 2 });
+obj.box([KX + 63, KX + 120, YT, YT + 45, 5, 52], "#3a3c40", { borda:1, rough:0.3, metal:0.3 });
+obj.box([KX + 66, KX + 117, YT + 5, YT + 36, 52, 52.3], "#101012", { rough:0.05 });
+obj.box([KX + 122.5, KX + 193.5, 0, 178, 2, 72], "#c3c6c8", { metal:0.45, rough:0.35, solid:1, borda:1 });
+obj.box([KX + 157.6, KX + 158.4, 3, 176, 72, 72.2], "#6d7173");
+obj.box([KX + 135, KX + 152, 105, 135, 72, 72.4], "#2a2b2e");
+obj.box([KX + 194, KX + KW, YT, A1Y, 0, 0.6], "#fafafa", { map:"azulejo" });
+obj.box([KX, KX + 61, 80, A1Y, 0, 0.6], "#fafafa", { map:"azulejo" });
+planta(KX + 150, 14, A1Y + A1H - 24 + T, 15, 5); planta(KX + 335 + 55, 14, A1Y + 31 + T, 15, 5);
+obj.box([KX + 345, KX + 370, YT, YT + 26, 10, 32], "#222326"); obj.cil(KX + 300, 30, YT, 10, 9, "#7d8a72");
+
+// ================= DESPENSA (no lugar da parede tirada) =================
+{ const m = novo("D1", "Despensa (portas iguais à cozinha)", "P", 0, "armario",
+    "A parede atrás do painel da TV sai e no lugar entra a despensa, aberta para a cozinha. As costas dela são o próprio painel da TV. O painel da arquiteta já tem 17 de espessura (A10): somando os 12 da parede que sai, a despensa (26 com a porta, prateleiras de 23: latas, pacotes, potes sem se perder nada lá no fundo) cabe nesse espaço e o corredor da cozinha continua com os 92 da planta (80 na frente da geladeira). 165 de largura, do chão ao teto, 4 portas lisas em verde alecrim iguais aos aéreos da cozinha (sem puxador à vista) e 4 portinhas iguais em cima.");
+  const w = 165, y0 = B, y1 = H - 2, ym = 200, d = PP;
+  caixa(m, T, w - T, y0, y1 - y0, d, { semFundo:1, tE:1, rod:1, ty0:0 });
+  const xm = T + (w - T) / 2 - T / 2; div(m, xm, y0 + T, ym - T / 2, d); div(m, xm, ym + T / 2, y1 - T, d);
+  pc(m, "Prateleira fixa", "branco", [T * 2, w - T, ym - T / 2, ym + T / 2, 0, d], { fita:"frente" });
+  for (const y of [48, 86, 124, 162]){ prat(m, T * 2, xm, y, d); prat(m, xm + T, w - T, y, d); }
+  const pw = (w - T) / 4;
+  for (let i = 0; i < 4; i++){
+    porta(m, T + i * pw, pw, y0, ym - y0, d, i % 2 ? "D" : "E", { mat:"cor2", semPux:1 });
+    porta(m, T + i * pw, pw, ym, y1 - ym, d, i % 2 ? "D" : "E", { mat:"cor2", alto:1, semPux:1 });
+  }
+  m.lblY = 120; }
+
+// ================= PAINEL DA TV (A10) + painel da entrada =================
+{ const m = novo("A10", "Painel da TV (costas da despensa)", "S", 0, "painel",
+    "A10 do PDF: painel de carvalho de 182 × 252 e 17 de espessura (vista lateral), do chão ao teto. Com a parede tirada, o painel vira o fundo da despensa: chapa de carvalho na frente + chapa branca de 15 atrás (segura o suporte da TV e é o fundo da despensa); a fiação da TV desce por dentro, pela lateral (eletricista). Prateleira de 3 cm a 1,65 com LED embaixo.");
+  pc(m, "Painel da TV", "cor", [0, 181.5, 0, H - 0.5, -T, 0], { fita:"4", ajuste:1 });
+  pc(m, "Estrutura do painel (fundo da despensa)", "branco", [16.5, 181.5, 0, H - 0.5, -2 * T, -T], { ajuste:1 });
+  pc(m, "Prateleira", "cor", [0.5, 181, 165, 168, 0, 22], { fita:"frente" }); fer(m, "sup", 4); fer(m, "led", 1.8);
+  m.lblY = 200; }
+{ const m = novo("A10r", "Rack suspenso 3 portas de correr", "S", 0.5, "rack",
+    "A10 do PDF: 181 × 40, 30 de fundo, suspenso a 25 do chão, 3 portas de correr com quadro de carvalho e palha indiana (o seu pedido das \"telinhas que estão em alta\" é no painel da TV).");
+  caixa(m, T, 178, 26.5, 37, 27, { tE:1, tD:1, tC:1, tB:1, tz:3, susp:1 });
+  correrTela(m, T, 60.33, 26.5, 37, 27, 58);
+  correrTela(m, T + 58.83, 60.33, 26.5, 37, 28.5, -58);
+  correrTela(m, T + 117.67, 60.33, 26.5, 37, 27, -58);
+  fer(m, "trilho", 3.6); m.lblY = 45; }
+{ const m = novo("A10b", "Painel da parede da entrada", "S", 0, "painel",
+    "O painel vira a quina e acompanha a parede da entrada (87 × 252), em carvalho, emendando com o painel da TV.");
+  pc(m, "Painel lateral", "cor", [0, T, 0, H - 0.5, ZP - ZF, -T], { fita:"4", ajuste:1 });
+  m.lblY = 160; }
+obj.box([KX - 16.5 + 29, KX - 16.5 + 152, 88, 158, ZF, ZF + 4], "#111214", { rough:0.2, borda:1, tag:"A10" });
+obj.box([KX - 16.5 + 30, KX - 16.5 + 151, 89, 157, ZF + 4, ZF + 4.2], "#23262b", { rough:0.05, tag:"A10" });
+planta(KX - 16.5 + 20, ZF + 11, 168, 26, 7, "A10"); obj.cil(KX - 16.5 + 160, ZF + 11, 168, 16, 5, "#b3643f", { r2:3, tag:"A10" });
+
+// ================= BANCADA DE APOIO (A6) + CANTO ALEMÃO (A7) =================
+{ const m = novo("A6", "Bancada de apoio (1 porta de correr + nicho aberto)", "B", 0, "balcao",
+    "Nas costas do canto alemão, metade com UMA porta de correr verde alecrim e metade aberta com prateleira (micro-ondas embaixo, frutas e castanhas em cima). A porta corre e tampa a parte aberta. 144 × 35 × 90 (A6), pedra em cima; as costas fechadas em carvalho são o encosto do banco.");
+  caixa(m, 0, 142.5, B, 76, 30.5, { semFundo:1, tD:1, tz:3, rod:1, ty0:0 });
+  pc(m, "Costas (encosto do banco)", "cor", [0, 144, 0, YC, -T, 0], { fita:"4" });
+  div(m, 70.5, B + T, B + 76 - T, 30.5);
+  prat(m, T, 70.5, 48, 30.5); prat(m, 72, 141, 48, 30.5);
+  correr(m, 70.5, 72, B, 76, 30.5, -69, { mat:"cor2", semPux:1 });
+  fer(m, "trilho", 1.5); m.lblY = 50; }
+obj.box([W - 58, W - 9, B + T, B + T + 28, KD + 35 - T - 29, KD + 35 - T - 2], "#2a2b2e", { borda:1, rough:0.3 }); obj.box([W - 55, W - 25, B + T + 4, B + T + 24, KD + 35 - T - 29.3, KD + 35 - T - 29], "#101012", { rough:0.05 });
+obj.cil(W - 35, KD + 35 - T - 16, 48 + T, 10, 11, "#c9a072", { r2:9 });
+obj.box([W - 144, W, YC, YT, KD, KD + 35], PEDRA, { rough:0.25, borda:1 });
+{ const m = novo("A7", "Canto alemão com baú", "A", 0, "banco",
+    "O banco (A7) é um baú; o assento abre em 2 tampas com pistão de baú. 08/12: encosto um pouco inclinado (uns 8°) e recuo embaixo da frente para os pés (calcanhar entra 10 cm). 144 de comprido, 54 de fundo (assento útil ~40). Por fora em carvalho; o estofado verde (assento e encosto) é do tapeceiro.");
+  const L = 144, P = 54, Y = 38, E = 12, R = 10, YR = 12;
+  pc(m, "Lateral do banco", "cor", [0, T, 0, Y, 0, P], { fita:"4" });
+  pc(m, "Lateral do banco", "cor", [L - T, L, 0, Y, 0, P], { fita:"4" });
+  pc(m, "Frente do banco", "cor", [T, L - T, YR, Y, P - T, P], { fita:"4" });
+  pc(m, "Recuo dos pés", "cor", [T, L - T, 0, YR, P - R - T, P - R], { fita:"frente" });
+  pc(m, "Fundo do baú", "branco", [T, L - T, YR, YR + T, E + T, P - T], { fita:"frente" });
+  pc(m, "Costas do baú", "branco", [T, L - T, YR, Y, E, E + T]);
+  pc(m, "Divisória", "branco", [L / 2 - T / 2, L / 2 + T / 2, YR + T, Y, E + T, P - T], { fita:"topo" });
+  for (const x of [0, L / 2]){
+    const mv = { tipo:"flap", hy:Y + T, z:E + T, ang:-1, max:0.45 };
+    pc(m, "Tampa do baú", "cor", [x + 0.15, x + L / 2 - 0.15, Y, Y + T, E + T, P], { mv, fita:"4" });
+    pc(m, "Assento estofado", "cor3", [x + 0.5, x + L / 2 - 0.5, Y + T, Y + T + 7, E + T + 0.5, P + 1], { mv, vis:1 });
+  }
+  for (let i = 0; i < 12; i++) pc(m, "Encosto estofado em gomos (inclinado)", "cor3", [i * 12 + 0.3, i * 12 + 11.7, 47, 86, 2.8, 10.8], { vis:1, rx:-0.14 });
+  fer(m, "bau", 2); m.lblY = 30; }
+
+// ---- sala: mesa (A8 não vai ser feita), sofá, tapete, porta de entrada ----
+obj.cil(W - 72, 290, 0, 72, 7, "#c9a882", { map:"madeira" }); obj.cil(W - 72, 290, 72, 3, 48, "#c9a882", { map:"madeira", solid:1 });
+for (const [x, z] of [[W - 97, 345], [W - 47, 345]]){ obj.box([x - 22, x + 22, 0, 46, z - 22, z + 22], "#b98d60", { map:"madeira", solid:1 }); obj.box([x - 22, x + 22, 46, 90, z + 18, z + 22], "#c8a46c", { map:"tecido" }); }
+obj.box([20, 240, 0, 42, 330, 415], "#e8e2d6", { map:"tecido", solid:1 }); obj.box([20, 240, 42, 82, 400, 415], "#e8e2d6", { map:"tecido" });
+obj.box([20, 36, 42, 62, 330, 400], "#e8e2d6", { map:"tecido" }); obj.box([224, 240, 42, 62, 330, 400], "#e8e2d6", { map:"tecido" });
+obj.box([40, 260, 0, 0.5, 230, 330], "#cdbfa6", { map:"tecido" });
+obj.box([10, 100, 0, 210, ZP - 3, ZP], "#3a2a20", { map:"madeira", grupo:"parede" });
+obj.box([W - 3, W, 0, 225, 255, 400], "#cfe0e6", { op:0.35, rough:0.05, grupo:"parede" });
+
+iniciar({
+  titulo:"Sala, cozinha e área de serviço · Daniel Coelho", sub:"Proposta revisada 08/12 · em cima do projeto da arquiteta (A1 a A10) com os seus pedidos · Carvalho Natural e Alecrim (Guararapes) por fora, branco por dentro",
+  W, D, H, runs, piso:"#e6e2da", parede:"#efece6", pisoLado:90, frisos:10,
+  paredes:{ semFundo:1, semDir:1, semFrente:1, semEsq:1 },
+  extraParedes:[
+    { p0:[KX, 0], p1:[W, 0] },
+    { p0:[W, 0], p1:[W, D], furos:[[45, 145, 100, 210], [255, 400, 0, 225]] },
+    { p0:[W, D], p1:[0, D], furos:[[142, 242, 0, 215]] },
+    { p0:[0, D], p1:[0, ZP] },
+    { p0:[0, ZP], p1:[KX - 15, ZP], furos:[[10, 100, 0, 210]] },
+    { p0:[KX - 15, ZP], p1:[KX - 15, ZM] }, { p0:[KX - 15, ZM], p1:[KX, ZM] }, { p0:[KX, ZM], p1:[KX, 0] }
+  ],
+  cores:{ cor:{ n:"Carvalho Natural (Guararapes)", hex:"#c9a882", madeira:1 }, cor2:{ n:"Alecrim (Guararapes)", hex:"#8b977f" }, cor3:{ n:"Estofado verde (tapeceiro)", hex:"#6e7c5c" } },
+  resumo:[["409", "cozinha"], ["26", "fundo da despensa"], ["92", "corredor (igual à planta)"], ["144", "canto alemão"]],
+  ideia:"Segui o projeto da arquiteta (cozinha A1 a A6 e painel A10) e coloquei os seus pedidos. 1) A parede atrás do painel da TV sai: no lugar entra uma despensa de 25 de fundo virada para a cozinha, com portas lisas verde alecrim iguais à cozinha; as costas dela são o próprio painel da TV. 2) O painel de carvalho vira a quina e acompanha a parede da entrada. 3) Aéreo do meio como você pediu em 08/12: nicho verde em cima da geladeira, armário de 2 portas verdes encostado nele e 2 prateleiras até a janela. 4) Nas costas do canto alemão (bancada A6), 1 porta de correr e metade aberta para o micro-ondas e as frutas: a porta corre e tampa a parte aberta. 5) O canto alemão é um baú (assento abre em 2 tampas), com encosto inclinado e recuo para os pés. 6) A mesa (A8) e a sacada ficaram fora. O resto (aéreos, balcões, gaveteiro, porta-temperos, rack de correr) está como no PDF.",
+  vistas:{
+    geral:[[60, 210, 405], [300, 110, 140], 70, "Geral"],
+    cozinha:[[KX + 215, 168, 150], [KX + 205, 125, 0], 88, "Cozinha"],
+    corredor:[[KX + 15, 165, 110], [KX + 330, 115, 30], 74, "Pela lavanderia"],
+    despensa:[[KX + 85, 205, 62], [KX + 85, 105, 150], 84, "Despensa"],
+    tv:[[KX + 75, 145, 400], [KX + 75, 115, ZF], 58, "Painel da TV"],
+    alemao:[[W - 150, 150, 400], [W - 72, 55, 205], 62, "Canto alemão"],
+    entrada:[[25, 165, 330], [KX - 15, 120, 120], 64, "Entrada"]
+  },
+  medidas:[["409 (A1/A2: 410)", "Largura da cozinha (planta) - 1 cm de diferença"], ["60 + 92", "Bancada + corredor da cozinha"], ["165 / 100 / 144", "Parede da TV / passagem / bancada de apoio"], ["35", "Faixa da parede + painel e da bancada A6"], ["344", "Parede da esquerda da sala"], ["10 · 90 · 8", "Parede da entrada: 10 + porta 90 + 8"], ["A3 215", "44 + 44 + 46 + 61 + 20; cuba 55, cooktop 61"], ["A1 62 × 36", "122 (4 portas) + 73 (nicho verde da geladeira) + 140 (2 portas) + 74 (2 prateleiras)"], ["A2 30 × 50", "61 + 61 + 4 × 72 basculantes (o 1º com 30 de fundo, frente alinhada)"], ["A10 182 × 252", "Rack 181 × 40 × 30 a 25 do chão; prateleira a 1,65"], ["A6 144 × 35 × 90", "1 porta de correr + metade aberta (micro e frutas)"], ["A4 61 × 80 × 40", "Tanque; A5 prateleira 61 × 15"]],
+  padroes:[["Do PDF", "Rodapé 10 + corpo 76 + pedra 4 = 90; aéreo A1 de 1,58 a 2,20; A2 até 2,50 (2 cm do teto); puxador cava embaixo e sobressalente em cima."], ["Por dentro", "Caixa branca, MDF 15, fundo 6; por fora Carvalho Natural e Alecrim, como no PDF."], ["Despensa", "25 de fundo, prateleiras a cada ~38, prateleira fixa a 2,00 (portas de 1,90 + portinhas de 50)."], ["Portas do rack", "Quadro de carvalho 15 com 5 cm de moldura + palha indiana por dentro, de correr."]],
+  conferir:[
+    { t:"Tirar a parede", x:"Confirmar com o Daniel/engenheiro que a parede atrás da TV pode sair (não é estrutural) e onde passam os fios dela. Usei 12 de espessura.", ver:"D1" },
+    { t:"Fundo da despensa = 26", x:"Cabe dentro dos 17 do painel (A10) + 12 da parede que sai: o corredor da cozinha não perde nada (92). Se a parede tiver outra espessura, a despensa muda junto.", ver:"despensa" },
+    { t:"Palha indiana", x:"Ele pediu 'daquelas telinhas que estão em alta' para o painel: pus palha indiana nas 3 portas de correr do rack. A despensa ficou com portas lisas iguais à cozinha. O A confirmar.", ver:"A10r" },
+    { t:"Aéreo do meio (pedido de 08/12)", x:"Você pediu: as 2 portas verdes encostadas na geladeira, só prateleiras até a janela e o nicho de cima da geladeira verde. Feito: nicho verde 73, armário 2 portas 140, 2 prateleiras de 74. O nicho do micro em cima da pia saiu.", ver:"A1d" },
+    { t:"Painel = fundo da despensa", x:"Chapa branca de 15 atrás do painel de carvalho (segura o suporte da TV). Fiação passa entre as duas: combinar com o eletricista antes.", ver:"A10" },
+    { t:"Micro-ondas na bancada A6", x:"Agora fica na metade aberta da bancada de apoio (costas do canto alemão). A bancada tem 35 de fundo (planta), então por dentro sobram uns 29: micro comum tem 33 a 40 de fundo e NÃO cabe com a porta de correr passando na frente. Medir o micro dele: ou micro compacto, ou a porta fica só de um lado (não tampa o micro). Precisa de tomada ali dentro. Em cima da lava e seca o render mostra outro eletro (forno?): confirmar qual.", ver:"A6" },
+    { t:"Prateleiras até a janela", x:"2 prateleiras de 74 × 28 com suporte invisível, na altura do armário. Conferir a distância real até a janela.", ver:"A1e" },
+    { t:"Canto alemão", x:"Banco reto de 144 (só A7), 54 de fundo. Encosto inclinado uns 8° e recuo de 10 cm embaixo da frente para os pés (pedido de 08/12). Assento a 46,5 com estofado de 7. O estofado é com tapeceiro.", ver:"A7" },
+    { t:"Geladeira e máquina", x:"Vão da geladeira 73: medir a HQ 426 L (largura e fundo, usei 71 × 70). Lava e seca 60 × 85 × 60.", ver:"cozinha" },
+    { t:"Pé-direito 2,52", x:"Peguei da altura do painel A10. Medir no local.", ver:"geral" },
+    { t:"Tanque A4", x:"O PDF diz 80 de altura (mais baixo que a pia) e sem rodapé. Mantive.", ver:"A4" },
+    { t:"Aéreos em cima do tanque", x:"No PDF eles têm a frente alinhada com os outros, mas só 16 (A1) e 30 (A2) de fundo: ficam 20 cm longe da parede. Deve ter cano ou caixa atrás: conferir no local o porquê.", ver:"A1a" },
+    { t:"Mesa, sofá, eletros, pedra e sacada", x:"Não fazem parte (a mesa A8 e a sacada ficaram fora a pedido dele). Estão no 3D só para ver o conjunto.", ok:1 }
+  ]
+});
+</script>

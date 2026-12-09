@@ -1,0 +1,68 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Archivo:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="motor.css">
+<body></body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="motor.js"></script>
+<script>
+// BANHEIRO DA SUÍTE · planta (116 de largura; pia 70 + vaso 56 + box 80) + pedido do Daniel:
+// "armário inferior, e superior bem grande, com espelho, indo até quase no box"
+const W = 116, D = 206, H = 252;            // comprimento 70 + 56 + 80 (planta); pé-direito ESTIMADO
+const ZB = 126, GL = 70, GP = 45;           // vidro do box a 126; gabinete 70 × 45 (ESTIMADO pela planta)
+const Y0 = 32, Y1 = 82, YP = 85;            // gabinete suspenso de 32 a 82; pedra até 85
+const UY0 = 125, UY1 = 205, UP = 15;        // armário de espelho de 1,25 a 2,05, 15 de fundo
+const runs = { L:{ x:0, z:ZB, ry:Math.PI / 2, nome:"Parede da pia (esquerda)" } };   // x anda do box para a porta
+
+{ const x0 = ZB - 2 - GL, m = novo("BS1", "Gabinete suspenso 2 portas", "L", x0, "gabinete",
+    "70 × 45 (a faixa de 70 da pia na planta), suspenso a 32 do chão, 2 portas de carvalho. Por dentro, prateleira só de um lado (o sifão passa no meio). Pedra branca e cuba de apoio por cima (não são de marcenaria).");
+  caixa(m, 0, GL, Y0, Y1 - Y0, GP - T, { susp:1 });
+  prat(m, T, GL / 2, Y0 + 25, GP - T);
+  porta(m, 0, GL / 2, Y0, Y1 - Y0, GP - T, "E", { semPux:1 }); porta(m, GL / 2, GL / 2, Y0, Y1 - Y0, GP - T, "D", { semPux:1 });
+  m.lblY = 57; }
+{ const L = ZB - 5 - 2, NX = 59.5, m = novo("BS2", "Armário de espelho: porta de correr + nicho", "L", 5, "aereo",
+    "Metade com uma porta de correr de espelho e metade nicho aberto com prateleiras; a porta corre e tampa o nicho. 119 de comprido (para 5 cm antes do vidro do box), de 1,25 a 2,05, 15 de fundo. Nicho do lado do box; porta de espelho do lado da porta do banheiro.");
+  caixa(m, 0, L, UY0, UY1 - UY0, UP - 2 * T - 0.5, { susp:1 });
+  const PD = UP - 2 * T - 0.5;
+  div(m, NX - T / 2, UY0 + T, UY1 - T, PD);
+  for (const y of [UY0 + 26, UY0 + 52]){ fer(m, "sup", 2); pc(m, "Prateleira do nicho", "cor", [T, NX - T / 2, y, y + T, FD, PD], { fita:"frente" }); }
+  pc(m, "Fundo do nicho", "cor", [T, NX - T / 2, UY0 + T, UY1 - T, FD, FD + 0.4], { vis:1 });
+  for (const y of [UY0 + 26, UY0 + 52]) prat(m, NX + T / 2, L - T, y, PD);
+  const mv = correr(m, NX - 0.5, L - NX + 0.5, UY0, UY1 - UY0, PD + T + 0.5, -(NX - 0.5), { semPux:1 });
+  pc(m, "Espelho 4 mm (vidraçaria)", "espelho", [NX + 0.5, L - 1, UY0 + 1, UY1 - 1, UP, UP + 0.4], { vis:1, mv });
+  fer(m, "trilho", 1.2); fer(m, "led", 1.2); m.lblY = 165; }
+
+// ---- pedra, cuba, torneira, vaso, box, porta, toalheiro ----
+obj.box([0, GP + 1, Y1, YP, 2, 2 + GL], "#f2f1ec", { rough:0.25, borda:1 });
+obj.cil(22, 2 + GL / 2, YP, 15, 12, "#9fbfae", { r2:19, rough:0.3 });
+obj.box([0, 6, YP + 26, YP + 29, 2 + GL / 2 - 1.5, 2 + GL / 2 + 1.5], "#222"); obj.box([0, 22, YP + 26, YP + 29, 2 + GL / 2 - 1.2, 2 + GL / 2 + 1.2], "#222");
+obj.box([2, 64, 0, 40, 77, 113], "#f4f4f2", { borda:1, solid:1 }); obj.box([0, 18, 40, 80, 80, 110], "#f4f4f2", { borda:1 });
+obj.box([2, W, 0, 200, ZB, ZB + 1], "#dfe9ea", { op:0.3, rough:0.05, grupo:"parede" });
+obj.box([W - 2, W, 175, 180, ZB + 10, D - 10], "#222");
+obj.box([40, 110, 0, 0.4, 135, 200], "#7c8fa3", { rough:0.4 });
+obj.box([W - 4, W - 1, 100, 160, 40, 46], "#222");
+for (let i = 0; i < 5; i++) obj.box([W - 3, W - 1, 105 + i * 12, 106.5 + i * 12, 30, 56], "#222");
+planta(8, 12, YP, 16, 5);
+
+iniciar({
+  titulo:"Banheiro da suíte · Daniel Coelho", sub:"Proposta revisada 08/12 · gabinete suspenso + armário com porta de correr de espelho · Carvalho Natural (Guararapes) por fora, branco por dentro",
+  W, D, H, runs, piso:"#c9c6d4", parede:"#f1efea", mapa:"azulejo", pisoLado:20,
+  furos:{ fundo:[[46, 112, 0, 210]], frente:[[30, 90, 160, 205]] },
+  paredes:{},
+  cores:{ cor:{ n:"Carvalho Natural (Guararapes)", hex:"#c9a882", madeira:1 } },
+  resumo:[["70", "gabinete"], ["119", "armário de espelho"], ["15", "fundo do espelho"], ["5", "até o box"]],
+  ideia:"Como você pediu: embaixo da pia, gabinete suspenso de carvalho; em cima, um armário de espelho grande que vai da porta até quase o box (para 5 cm antes do vidro), passando por cima do vaso. Metade é nicho aberto com prateleiras (perto do box, o que fica à mão); a outra metade é uma porta de correr com espelho que corre e tampa o nicho (pedido de 08/12). Suspenso deixa o chão livre para limpar.",
+  vistas:{ frente:[[110, 160, 45], [0, 125, 70], 84, "Pia"], diagonal:[[108, 175, 4], [20, 105, 100], 84, "Diagonal"], box:[[100, 160, 200], [0, 130, 50], 80, "Do box"] },
+  medidas:[["116", "Largura (planta)"], ["70 + 56 + 80", "Pia, vaso e box (planta)"], ["15", "Parede entre os 2 banheiros"]],
+  padroes:[["Gabinete", "Suspenso de 32 a 82; pedra de 3 (até 85); 45 de fundo."], ["Espelho", "Armário de 1,25 a 2,05, 15 de fundo; 1 porta de correr (trilho de alumínio) com espelho 4 mm colado (vidraçaria)."], ["Umidade", "Fita nas 4 bordas e silicone no encontro com a pedra."]],
+  conferir:[
+    { t:"Lado da pia", x:"Pela planta, a pia fica na parede que divide com o banheiro social e a porta na parede de cima, do outro lado. Confirmar.", ver:"planta" },
+    { t:"Fundo do gabinete 45", x:"Estimado. Com 116 de largura sobram 71 para passar.", ver:"BS1" },
+    { t:"Espelho até o box", x:"Para a 5 cm do vidro do box (126 do fundo da porta, estimado). Medir onde fica o vidro.", ver:"BS2" },
+    { t:"Porta de correr de espelho", x:"Uma porta de 60 que corre sobre o nicho: aberta a metade com portas fica à vista, fechada o nicho fica à vista. Espelho sempre em uma das metades.", ver:"BS2" },
+    { t:"Altura do espelho", x:"Começa a 1,25 por causa da torneira alta e do vaso. Se a torneira for na pedra, pode descer.", ver:"BS2" },
+    { t:"Esgoto e água", x:"Medir a altura da saída para o recorte no fundo do gabinete.", ver:"BS1" },
+    { t:"Pedra, cuba, vaso e box", x:"Não fazem parte; só para ver o conjunto.", ok:1 }
+  ]
+});
+</script>

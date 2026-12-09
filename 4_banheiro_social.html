@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Archivo:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="motor.css">
+<body></body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="motor.js"></script>
+<script>
+// BANHEIRO SOCIAL · planta (105 de largura; pia 70 + vaso 56 + box 80) + pedido do Daniel: "armário inferior" (sem superior)
+const W = 105, D = 206, H = 252;
+const ZB = 126, GL = 70, GP = 40;           // gabinete 70 × 40 (40 para não bater na porta do banheiro)
+const Y0 = 32, Y1 = 82, YP = 85;
+const runs = { R:{ x:W, z:0, ry:-Math.PI / 2, nome:"Parede da pia (direita)" } };   // x anda da porta para o box
+
+{ const m = novo("BC1", "Gabinete suspenso 2 portas + gavetão", "R", 2, "gabinete",
+    "Gavetão EMBAIXO e portas em cima, porque o sifão fica na parte de cima. 70 × 40 (a faixa de 70 da pia na planta), suspenso a 32 do chão. Carvalho por fora. 40 de fundo para a porta do banheiro abrir sem bater.");
+  const YG = 58;
+  caixa(m, 0, GL, Y0, Y1 - Y0, GP - T, { susp:1 });
+  pc(m, "Travessa do gavetão", "branco", [T, GL - T, YG, YG + T, FD, GP - T], { fita:"frente" });
+  gaveta(m, 0, GL, Y0, YG + T / 2 - Y0, GP - T, { bh:14, semPux:1 });
+  porta(m, 0, GL / 2, YG + T / 2, Y1 - YG - T / 2, GP - T, "E", { semPux:1 }); porta(m, GL / 2, GL / 2, YG + T / 2, Y1 - YG - T / 2, GP - T, "D", { semPux:1 });
+  m.lblY = 57; }
+
+obj.box([W - GP - 1, W, Y1, YP, 2, 2 + GL], "#f2f1ec", { rough:0.25, borda:1 });
+obj.cil(W - 22, 2 + GL / 2, YP, 15, 12, "#4f7a5a", { r2:19, rough:0.3 });
+obj.box([W - 6, W, YP + 26, YP + 29, 2 + GL / 2 - 1.5, 2 + GL / 2 + 1.5], "#d9b36b", { metal:0.6 }); obj.box([W - 22, W, YP + 26, YP + 29, 2 + GL / 2 - 1.2, 2 + GL / 2 + 1.2], "#d9b36b", { metal:0.6 });
+obj.cil(W - 0.8, 2 + GL / 2, 120, 1.2, 30, "#b98d60", { rz:Math.PI / 2 }); obj.cil(W - 2, 2 + GL / 2, 120, 0.6, 28, "#bfd0d6", { rz:Math.PI / 2, metal:0.15, rough:0.12 });
+obj.box([W - 64, W - 2, 0, 40, 77, 113], "#f4f4f2", { borda:1, solid:1 }); obj.box([W - 18, W, 40, 80, 80, 110], "#f4f4f2", { borda:1 });
+obj.box([0, W - 2, 0, 200, ZB, ZB + 1], "#dfe9ea", { op:0.3, rough:0.05, grupo:"parede" });
+obj.box([10, 70, 0, 0.4, 135, 200], "#5f7d5f", { rough:0.4 });
+planta(W - 8, 10, YP, 16, 5);
+
+iniciar({
+  titulo:"Banheiro social · Daniel Coelho", sub:"Proposta revisada 08/12 · gabinete suspenso (sem armário em cima, como você pediu) · Carvalho Natural (Guararapes) por fora, branco por dentro",
+  W, D, H, runs, piso:"#d3dbcf", parede:"#f1efea", mapa:"azulejo", pisoLado:20,
+  furos:{ fundo:[[2, 64, 0, 210]], frente:[[20, 80, 160, 205]] },
+  paredes:{},
+  cores:{ cor:{ n:"Carvalho Natural (Guararapes)", hex:"#c9a882", madeira:1 } },
+  resumo:[["70", "gabinete"], ["40", "fundo"], ["32", "do chão"], ["2 + 1", "portas + gavetão"]],
+  ideia:"No social você quer só o armário de baixo. Gabinete suspenso de carvalho igual ao da suíte (mesma família), com 2 portas em cima (onde passa o sifão) e um gavetão embaixo, como você pediu em 08/12. Em cima fica o espelho redondo da arquiteta (não é de marcenaria).",
+  vistas:{ frente:[[6, 160, 45], [W, 125, 70], 84, "Pia"], diagonal:[[8, 175, 4], [90, 105, 100], 84, "Diagonal"], box:[[8, 160, 200], [W, 130, 50], 80, "Do box"] },
+  medidas:[["105", "Largura (planta)"], ["70 + 56 + 80", "Pia, vaso e box (planta)"]],
+  padroes:[["Gabinete", "Suspenso de 32 a 82; pedra até 85; 40 de fundo."], ["Gavetão", "Embaixo, frente de 26, caixa de 14 (passa por baixo do sifão); portas de 35 em cima."], ["Umidade", "Fita nas 4 bordas e silicone no encontro com a pedra."]],
+  conferir:[
+    { t:"Porta do banheiro", x:"Pela planta a porta fica na parede de cima, do lado esquerdo, e a pia do lado direito. Com 40 de fundo a porta (62) abre sem bater no gabinete. Confirmar a largura da porta.", ver:"planta" },
+    { t:"Esgoto e água", x:"Medir a altura da saída do esgoto: o gavetão precisa passar por baixo do sifão (caixa do gavetão até ~48 do chão). Se a saída for baixa, o gavetão fica mais raso.", ver:"BC1" },
+    { t:"Espelho, pedra, cuba, vaso e box", x:"Não fazem parte; só para ver o conjunto.", ok:1 }
+  ]
+});
+</script>

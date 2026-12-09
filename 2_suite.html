@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Archivo:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="motor.css">
+<body></body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="motor.js"></script>
+<script>
+// SUÍTE DO CASAL · planta da arquiteta + pedido do Daniel (04/12): "mais armários, também na parede da cabeceira"
+// x = 0 na parede do corredor; z = 0 na parede de cima (guarda-roupa da arquiteta). Cabeceira na parede da direita.
+const W = 371, D = 316, H = 252;              // 116 (banheiro) + 15 + 240; 50 + 64 + 138 + 64; pé-direito ESTIMADO
+const BX = 131, BZ = 85;                      // bloco do banheiro da suíte: x 0..131, z 85..316 (z 85 ESTIMADO)
+const C1 = 114, C2 = 252;                     // cabeceira entre as 2 colunas: 138 (como na planta: 64 + 138 + 64)
+const P = 50, B = 10, YM = 210, YN = 55, YD = 80;  // fundo 50; rodapé 10; maleiro a 2,10; criado embutido 55 a 80
+const runs = { T:{ x:0, z:0, ry:0, nome:"Parede do guarda-roupa" }, R:{ x:W, z:0, ry:-Math.PI / 2, nome:"Parede da cabeceira" } };
+
+// ---- Suíte simplificada, só 1 guarda-roupa 160 × 60 com 2 portas de correr, cor creme/off-white ----
+{ const GW = 160, PG = 60, PD = PG - 2 * T - 0.5, w = GW - T, m = novo("GR1", "Guarda-roupa 2 portas de correr", "T", W - GW + T, "armario",
+    "Na suíte só este guarda-roupa, 160 × 60, 2 portas de correr, em creme/off-white (mais leve). Sem aéreos, sem painel. Fica na parede de cima, encostado no canto da cabeceira (onde a arquiteta desenhou o dela); sobram 80 de passagem ao lado do banheiro. Do rodapé ao teto, maleiro a 2,10. Por dentro: de um lado cabideiro duplo (camisas e calças), do outro 2 gavetas internas e prateleiras.");
+  caixa(m, 0, w, B, H - 2 - B, PD, { tE:1, tz:2 * T + 0.5, rod:1, ty0:0 });
+  const xm = w / 2, wr = w - T - xm - T / 2;
+  div(m, xm - T / 2, B + T, YM - T / 2, PD);
+  pc(m, "Prateleira do maleiro", "branco", [T, w - T, YM - T / 2, YM + T / 2, FD, PD], { fita:"frente" });
+  cabide(m, T, xm - T / 2, 195, PD); cabide(m, T, xm - T / 2, 105, PD);
+  gaveta(m, xm + T / 2, wr, B + T, 22, PD - 2.5, { fx:[0, wr], z:PD - 2.5, semPux:1 });
+  gaveta(m, xm + T / 2, wr, B + T + 24, 22, PD - 2.5, { fx:[0, wr], z:PD - 2.5, semPux:1 });
+  for (const y of [100, 140, 175]) prat(m, xm + T / 2, w - T, y, PD);
+  correr(m, 0, w / 2 + 1, B, H - 2 - B, PD, w / 2 - 1);
+  correr(m, w / 2 - 1, w / 2 + 1, B, H - 2 - B, PD + T + 0.5, -(w / 2 - 1));
+  fer(m, "trilho", 1.6); m.lblY = 140; }
+
+// ---- cama, arandelas, banheiro e portas (fora da marcenaria) ----
+{ const x1 = W - 2 * T, x0 = x1 - 190, z0 = C1 + 0.5, z1 = C2 - 0.5;
+  obj.box([x0, x1, 0, 28, z0, z1], "#c9a882", { map:"madeira", solid:1 });
+  obj.box([x0 + 2, x1 - 2, 28, 50, z0 + 2, z1 - 2], "#f3f1ec", { map:"tecido" });
+  obj.box([x0 + 1, x1 - 70, 50, 51.5, z0 + 1, z1 - 1], "#8a5a3c", { map:"tecido" });
+  for (const z of [z0 + 6, z0 + 70]) obj.box([x1 - 38, x1 - 5, 50, 62, z, z + 61], "#fbfaf7", { map:"tecido" }); }
+for (const z of [C1 - 25, C2 + 25]){ obj.box([W - 45, W - 2, 0, 50, z - 20, z + 20], "#d8cbb8", { map:"madeira", solid:1 }); obj.cil(W - 25, z, 50, 10, 5, "#e9e2d4"); obj.cil(W - 25, z, 60, 13, 9, "#f5efe2", { r2:6 }); }
+for (const z of [C1 + 12, C2 - 12]){ obj.esf(W - 12, 140, z, 6, "#f6e7c8", { emit:"#f2d79a" }); obj.box([W - 3, W - 1.6, 128, 146, z - 1, z + 1], "#6d2a22"); }
+obj.box([BX - 15, BX, 0, H, BZ, D], "#efece6", { grupo:"parede" });
+obj.box([0, BX, 0, H, BZ, BZ + 15], "#efece6", { grupo:"parede" });
+obj.box([30, 100, 0, 210, BZ - 2, BZ], "#d8cbb8", { map:"madeira", grupo:"parede" });
+obj.box([0, 2, 0, 210, 4, 84], "#d8cbb8", { map:"madeira", grupo:"parede" });
+obj.box([150, 330, 0, 0.6, 90, 280], "#c9b490", { map:"tecido" });
+
+iniciar({
+  titulo:"Suíte do casal · Daniel Coelho", sub:"Proposta revisada 08/12 · só o guarda-roupa de correr, como você pediu · creme/off-white por fora (cor a escolher), branco por dentro",
+  W, D, H, runs, piso:"#b48a62", parede:"#ece8e1", pisoLado:120,
+  paredes:{ semFrente:0 },
+  furos:{ frente:[[189, 313, 100, 210]] },
+  cores:{ cor:{ n:"Creme / off-white (provisório: escolher o MDF)", hex:"#ebe4d2" } },
+  resumo:[["160 × 60", "guarda-roupa"], ["2", "portas de correr"], ["80", "passagem ao lado do banheiro"], ["2", "gavetas internas"]],
+  ideia:"Você pediu para simplificar a suíte (08/12): só um guarda-roupa de 160 × 60 com 2 portas de correr, em creme/off-white para deixar o quarto mais leve, sem aéreos nem painel. Ficou na parede de cima, encostado no canto da cabeceira, onde a arquiteta desenhou o dela. Porta de correr não bate na cama. Os criados-mudos e a cama não são de marcenaria (só para ver o conjunto).",
+  vistas:{ geral:[[150, 175, 75], [360, 90, 190], 80, "Geral"], guarda:[[250, 155, 270], [290, 120, 0], 68, "Guarda-roupa"] },
+  medidas:[["58 + 124 + 58", "Parede da janela (240)"], ["50 + 64 + 138 + 64", "Parede da cabeceira (316)"], ["116 + 15", "Banheiro da suíte + parede"], ["160 × 60", "Guarda-roupa pedido pelo Daniel"]],
+  padroes:[["Guarda-roupa", "60 de fundo (com as portas), do rodapé (10) até 2 cm do teto; maleiro a 2,10."], ["Portas de correr", "2 portas de 80 no trilho de alumínio (superior e inferior), sobrepostas no meio."], ["Cor", "Creme/off-white por fora: tom provisório, o MDF exato ainda vai ser escolhido."]],
+  conferir:[
+    { t:"Altura do guarda-roupa", x:"Você falou 60 × 160 sem a altura: fiz do chão ao teto com maleiro (aproveita tudo). Confirmar.", ver:"GR1" },
+    { t:"Cor creme/off-white", x:"Tom provisório no 3D. Escolher o MDF no fornecedor (ex.: Off White, Cristallo, Gianduia).", ver:"GR1" },
+    { t:"Lugar do guarda-roupa", x:"Na parede de cima, no canto da cabeceira (como a arquiteta). Sobram 80 até a parede do banheiro.", ver:"planta" },
+    { t:"Portas do quarto e do banheiro", x:"A planta não deixa claro onde abrem. Pus a do quarto na parede do corredor. Confirmar.", ver:"planta" },
+    { t:"Pé-direito 2,52", x:"Estimado (mesmo da sala). Medir.", ver:"geral" },
+    { t:"Cama, criados e arandelas", x:"Não fazem parte; estão só para ver o conjunto.", ok:1 }
+  ]
+});
+</script>

@@ -1,0 +1,101 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Archivo:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="motor.css">
+<body></body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="motor.js"></script>
+<script>
+// QUARTO 2 (escritório) · revisado 08/12 com as suas marcações: armário na parede da esquerda + mesa embaixo da janela
+// x = 0 na parede da esquerda (armário); z = 0 na parede de cima. Janela (e mesa) na parede de baixo.
+const W = 250, D = 315, H = 252;            // 50 + 13 + 124 + 63; 50 + 65 + 200; pé-direito ESTIMADO
+const P = 60, B = 10, YM = 210;             // Armário 60 de fundo na parede da esquerda; maleiro a 2,10
+const YT = 75, YT2 = 85, TP = 55;          // Tampo a 85, caixa/saia de 10 embaixo, vão livre a 75; 55 de fundo
+const JX0 = 63, JX1 = 187;                  // janela (124) na parede da mesa: o trecho do tampo que abre
+const runs = { L:{ x:0, z:D, ry:Math.PI / 2, nome:"Parede da esquerda (armário)" }, J:{ x:W, z:D, ry:Math.PI, nome:"Parede da janela (mesa)" } };
+
+// ---- armário de parede inteira (vermelho na planta do Daniel): da parede de cima até o nicho da mesa ----
+const NW = TP + T + 64.25;                  // nicho de carvalho: da parede da janela até o armário (por cima da mesa + 1 vão)
+{ const x0 = NW, w = D - x0 - T, m = novo("Q1", "Armário 3 portas (parede da esquerda)", "L", x0, "armario",
+    "Armário na parede da esquerda, 60 de fundo, creme/off-white, 3 portas de ~64 + 3 portinhas no maleiro. Por dentro: 1 vão de prateleiras e 2 vãos de cabideiro duplo. 09/12: o armário continua no canto, do chão ao teto (Q6), até a lateral de carvalho do nicho.");
+  caixa(m, 0, w, B, H - 2 - B, P - T, { rod:1 });
+  const pw = w / 3;
+  div(m, pw - T / 2, B + T, YM - T / 2, P - T);
+  pc(m, "Prateleira do maleiro", "branco", [T, w - T, YM - T / 2, YM + T / 2, FD, P - T], { fita:"frente" });
+  for (const y of [50, 90, 130, 170]) prat(m, T, pw - T / 2, y, P - T);
+  cabide(m, pw + T / 2, w - T, 195, P - T); cabide(m, pw + T / 2, w - T, 105, P - T);
+  for (let i = 0; i < 3; i++){ const l = i % 2 ? "E" : "D";   // 09/12: 2 pares (Q6 + porta 1, portas 2 + 3)
+    porta(m, i * pw, pw, B, YM - B, P - T, l); porta(m, i * pw, pw, YM, H - 2 - YM, P - T, l, { alto:1 }); }
+  m.lblY = 140; }
+
+// ---- mesa embaixo da janela, de parede a parede: tampo a 85, baú na largura da janela, saia de 10 no resto ----
+{ const L = W, m = novo("Q3", "Mesa baú embaixo da janela", "J", 0, "tampo",
+    "Mesa de parede a parede (250), 55 de fundo, tampo a 85. Na largura da janela (124) o tampo abre pra cima e embaixo tem uma caixa de 10 cm para guardar coisas (fundo da caixa a 75, livre para as pernas). No resto da mesa, uma saia de 10 na frente, para fechada parecer uma peça só. Presa em sarrafos nas 3 paredes + mão-francesa escondida no meio.");
+  pc(m, "Tampo fixo (lado esquerdo)", "cor2", [0, JX0, YT2 - T, YT2, 0, TP], { fita:"frente", ajuste:1 });
+  pc(m, "Tampo que abre pra cima (janela)", "cor2", [JX0 + 0.2, JX1 - 0.2, YT2 - T, YT2, 0, TP], { fita:"4" });
+  pc(m, "Tampo fixo (lado direito)", "cor2", [JX1, L, YT2 - T, YT2, 0, TP], { fita:"frente", ajuste:1 });
+  pc(m, "Saia da frente (10 cm, inteira)", "cor2", [0, L, YT, YT2 - T, TP - T, TP], { fita:"4", ajuste:1 });
+  pc(m, "Baú: fundo da caixa", "branco", [JX0, JX1, YT, YT + T, 2, TP - T], { fita:"frente" });
+  pc(m, "Baú: lateral", "branco", [JX0, JX0 + T, YT + T, YT2 - T, 2, TP - T]);
+  pc(m, "Baú: lateral", "branco", [JX1 - T, JX1, YT + T, YT2 - T, 2, TP - T]);
+  pc(m, "Sarrafo (parede da janela)", "branco", [0.5, L - 0.5, YT2 - T - 6, YT2 - T, 0, 2]);
+  pc(m, "Sarrafo", "branco", [0, 2, YT2 - T - 6, YT2 - T, 2, TP - 9]);
+  pc(m, "Sarrafo", "branco", [L - 2, L, YT2 - T - 6, YT2 - T, 2, TP - 9]);
+  fer(m, "dobradica", 3); fer(m, "bau", 1); fer(m, "maoFrancesa", 1); m.lblY = YT2 + 5; }
+
+// ---- integração mesa x armário (09/12): nicho de carvalho SÓ em cima da mesa + mesinha de tampo que abre pra cima ----
+const XN = TP + T;                          // lateral inteiriça de carvalho, do chão ao teto, na frente da mesa
+{ const m = novo("Q5", "Nicho de carvalho em cima da mesa", "L", 0, "armario",
+    "O nicho de carvalho fica só em cima da mesa (na largura dela, 55), do tampo até o teto, com prateleiras inteiriças de 15 mm e LED. Uma lateral inteiriça de carvalho, do chão ao teto, fecha o nicho e separa a mesinha. Entre ela e o armário, o guarda-roupa continua do chão ao teto (Q6).");
+  pc(m, "Lateral (parede da janela)", "cor2", [0, T, YT2, H - 2, 0, P], { fita:"frente" });
+  pc(m, "Lateral inteiriça chão-teto (frente da mesa)", "cor2", [TP, XN, 0, H - 2, 0, P], { fita:"4" });
+  pc(m, "Fundo do nicho", "cor2", [T, TP, YT2, H - 2 - T, 0, FD]);
+  for (const y of [120, 165, 210]) pc(m, "Prateleira inteiriça 15 mm", "cor2", [T, TP, y, y + T, FD, P - 1], { fita:"frente" });
+  pc(m, "Topo do nicho", "cor2", [T, TP, H - 2 - T, H - 2, 0, P], { fita:"frente" });
+  fer(m, "led", 0.6);
+  m.lblY = 140; }
+// ---- o guarda-roupa continua no canto, do chão ao teto, até a lateral de carvalho do nicho (pedido da gente, 09/12) ----
+{ const w = NW - XN, m = novo("Q6", "Armário do canto (continuação do guarda-roupa)", "L", XN, "armario",
+    "O guarda-roupa continua no canto, do chão ao teto, da lateral de carvalho do nicho até o armário, com a mesma porta creme/off-white, o mesmo rodapé e o maleiro na mesma altura. Usa a lateral de carvalho do nicho e a lateral do armário. Por dentro: prateleiras.");
+  pc(m, "Base", "branco", [0, w, B, B + T, 0, P - T], { fita:"frente" });
+  pc(m, "Rodapé recuado", "cor", [0, w, 0, B, P - T - 6 - T, P - T - 6], { fita:"frente" });
+  pc(m, "Fundo", "branco6", [0, w, B + T, H - 2 - T, 0, FD]);
+  pc(m, "Topo", "branco", [0, w, H - 2 - T, H - 2, 0, P - T], { fita:"frente" });
+  pc(m, "Prateleira do maleiro", "branco", [0, w, YM - T / 2, YM + T / 2, FD, P - T], { fita:"frente" });
+  for (const y of [50, 90, 130, 170]) prat(m, 0, w, y, P - T);
+  porta(m, 0, w, B, YM - B, P - T, "E"); porta(m, 0, w, YM, H - 2 - YM, P - T, "E", { alto:1 });
+  m.lblY = 150; }
+obj.cil(28, D - 28, YT2, 20, 7, "#e9e2d4");
+for (let i = 0; i < 8; i++) obj.box([12, 42, 120 + T, 120 + T + 24 - (i % 3) * 3, D - 12 - i * 4.5, D - 8.2 - i * 4.5], ["#c0392b", "#2e86c1", "#f39c12", "#27ae60", "#8e44ad"][i % 5]);
+planta(30, D - 28, 165 + T, 14, 5); planta(30, D - 40, 210 + T, 12, 5);
+
+// ---- decoração (não faz parte): sofá-cama, tapete, cadeiras, notebook, porta ----
+obj.box([W - 85, W - 2, 0, 42, 95, 250], "#7d8087", { map:"tecido", solid:1 }); obj.box([W - 20, W - 2, 42, 85, 95, 250], "#7d8087", { map:"tecido" });
+obj.box([W - 85, W - 2, 42, 60, 95, 110], "#7d8087", { map:"tecido" }); obj.box([W - 85, W - 2, 42, 60, 235, 250], "#7d8087", { map:"tecido" });
+obj.cil(125, 170, 0, 0.6, 55, "#d9c3a0", { map:"tecido" });
+for (const x of [95]){ obj.box([x - 22, x + 22, 54, 58, D - 95, D - 55], "#f1c232"); obj.box([x - 20, x + 20, 58, 105, D - 99, D - 95], "#f1c232"); obj.cil(x, D - 75, 0, 54, 3, "#8f9396"); }
+obj.box([80, 112, YT2, YT2 + 1.5, D - 40, D - 15], "#b9bcbf", { metal:0.4 }); obj.box([80, 112, YT2, YT2 + 22, D - 15, D - 13], "#26282b");
+obj.box([150, 180, YT2, YT2 + 3, D - 35, D - 10], "#1d2a33");
+obj.cil(220, D - 20, YT2, 25, 8, "#2f3b2f", { r2:5 });
+obj.box([W - 2, W, 0, 210, 8, 88], "#d8cbb8", { map:"madeira", grupo:"parede" });
+
+iniciar({
+  titulo:"Quarto 2 · Daniel Coelho", sub:"Proposta revisada 08/12 · armário na parede da esquerda + mesa embaixo da janela (suas marcações) · creme/off-white por fora (cor a escolher), branco por dentro",
+  W, D, H, runs, piso:"#b48a62", parede:"#e9ece6", pisoLado:120,
+  furos:{ frente:[[JX0, JX1, 100, 210]] },
+  cores:{ cor:{ n:"Creme / off-white (provisório: escolher o MDF)", hex:"#ebe4d2" }, cor2:{ n:"Carvalho Natural (Guararapes)", hex:"#c9a882", madeira:1 } },
+  resumo:[["257 × 60", "armário 4 portas, do chão ao teto"], ["55", "nicho de carvalho em cima da mesa"], ["250 × 55", "mesa a 85 com baú na janela"], ["124", "tampo que abre (baú)"], ["4", "portinhas do maleiro"]],
+  ideia:"No canto, a mesa e o armário viram uma peça só: em cima da mesa, só na largura dela, um nicho aberto de carvalho até o teto, com prateleiras inteiriças e LED, fechado por uma lateral de carvalho do chão ao teto. A mesa vai de parede a parede com tampo a 85 e uma saia de 10 na frente; na largura da janela o tampo abre pra cima e embaixo tem um baú de 10 cm para guardar coisas (livre para as pernas a 75). Entre a lateral e o armário, o guarda-roupa continua do chão ao teto. Você marcou na planta (08/12): armário na parede da esquerda inteira (vermelho) e mesa na parede da janela (verde). Fiz o armário de 60 de fundo do chão ao teto, da parede de cima até a mesa, em creme/off-white como você pediu para os quartos, com prateleiras de um lado e cabideiro do outro. A mesa vai de parede a parede embaixo da janela, a 85 (vão livre a 75), com tampo de carvalho (combina com o resto do apartamento). O sofá-cama fica na parede da direita.",
+  vistas:{ geral:[[230, 168, 30], [40, 100, 250], 72, "Geral"], armario:[[200, 155, 120], [0, 125, 140], 70, "Armário"], mesa:[[130, 150, 120], [130, 80, D], 70, "Mesa"] },
+  medidas:[["15 · 50 · 13 · 124 · 63 · 15", "Parede da janela (250 por dentro)"], ["50 + 65 + 200", "Parede da esquerda (315)"], ["60 / 55", "Fundo do armário / da mesa (escala da planta do Daniel)"]],
+  padroes:[["Armário", "60 de fundo, rodapé 10, até 2 cm do teto; maleiro a 2,10."], ["Mesa", "Tampo a 85, saia de 10, vão livre a 75; baú na janela com pistão; sarrafos + mão-francesa escondida no meio."], ["Cor", "Armário creme/off-white (provisório); tampo da mesa em carvalho."]],
+  conferir:[
+    { t:"Marcações do Daniel", x:"Você riscou a planta sem explicar: entendi vermelho = armário na parede da esquerda e verde = mesa embaixo da janela. Medidas pela escala da planta: armário ~60, mesa ~55.", ver:"geral" },
+    { t:"Mesa embaixo da janela", x:"Peitoril estimado a 1,00: com o tampo a 85 sobram ~15 cm; o tampo do baú abre pra cima e pode bater no peitoril/vidro se ele for mais baixo. Medir o peitoril e a cortina. Altura 85 é alta para trabalhar: cadeira regulável.", ver:"Q3" },
+    { t:"Cor creme/off-white", x:"Tom provisório no 3D. Escolher o MDF no fornecedor. Tampo da mesa em carvalho: pode ser off-white também, se ele preferir.", ver:"Q1" },
+    { t:"Porta do quarto", x:"Pus na parede da direita, perto da parede de cima; o armário não atrapalha.", ver:"planta" },
+    { t:"Pé-direito 2,52", x:"Estimado. Medir.", ver:"geral" },
+    { t:"Sofá-cama e cadeiras", x:"Não fazem parte; só para ver o conjunto.", ok:1 }
+  ]
+});
+</script>
